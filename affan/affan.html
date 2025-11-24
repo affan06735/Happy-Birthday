@@ -1,0 +1,332 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+  <title>🎂 Happy Birthday — Responsive (Tecno Spark Go 2020)</title>
+  <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;600;700&display=swap" rel="stylesheet">
+  <style>
+    :root{
+      --accent:#ff6f91;
+      --accent-2:#ffd1dc;
+      --bg1:#ff9a9e;
+      --bg2:#fad0c4;
+      --glass: rgba(255,255,255,0.12);
+      --neon: #ff7ab6;
+    }
+
+    *{box-sizing:border-box}
+    html,body{height:100%; margin:0; padding:0; font-family:'Poppins',system-ui,Arial; overflow-y:auto;}
+    body{
+      display:flex;
+      flex-direction:column;
+      align-items:center;
+      justify-content:flex-start;
+      min-height:100vh;
+      background:linear-gradient(135deg,var(--bg1),var(--bg2));
+      color:#fff;
+      -webkit-font-smoothing:antialiased;
+    }
+
+    .wrap{width:100%;max-width:420px;padding:18px;display:flex;flex-direction:column;gap:14px;align-items:center}
+    header{width:100%;display:flex;align-items:center;justify-content:space-between; flex-wrap:wrap;}
+    .logo{display:flex;align-items:center;gap:10px}
+    .logo .badge{width:44px;height:44px;border-radius:12px;background:linear-gradient(135deg,var(--accent),var(--accent-2));display:flex;align-items:center;justify-content:center;font-size:18px;box-shadow:0 6px 20px rgba(0,0,0,0.15)}
+    .title{font-weight:700;font-size:1.05rem}
+
+    h1{font-size:1.6rem;margin-top:6px;text-align:center;line-height:1.05}
+    .neonName{font-size:1.2rem;font-weight:700;padding:10px 16px;border-radius:12px;background:linear-gradient(90deg,transparent,rgba(255,255,255,0.04));box-shadow:0 6px 30px rgba(255,122,166,0.08),0 0 18px rgba(255,122,166,0.08);text-shadow:0 0 8px rgba(255,122,166,0.5),0 0 20px rgba(255,122,166,0.12);}
+    .neonName span{color:var(--neon);text-shadow:0 0 14px rgba(255,122,166,0.9),0 0 34px rgba(255,122,166,0.18)}
+
+    .controls{display:flex;gap:8px;flex-wrap:wrap;justify-content:center}
+    .btn{background:#fff;border:none;padding:10px 14px;border-radius:12px;color:var(--accent);font-weight:600;cursor:pointer;box-shadow:0 6px 0 rgba(255,111,145,0.12);min-width:120px}
+    .btn:active{transform:translateY(4px)}
+
+    .card{width:100%;background:var(--glass);border-radius:14px;padding:12px;backdrop-filter:blur(8px);box-shadow:0 10px 30px rgba(0,0,0,0.2); overflow:auto; max-height:300px;}
+
+    .countdown{display:flex;gap:8px;justify-content:center; flex-wrap:wrap;}
+    .countdown .tile{background:rgba(255,255,255,0.06);padding:10px;border-radius:10px;min-width:64px;text-align:center}
+    .countdown .num{font-size:1.2rem;font-weight:700}
+    .countdown .lbl{font-size:0.7rem;opacity:0.9}
+
+    .rot3d{margin-top:6px;display:flex;align-items:center;justify-content:center;height:60px;}
+    .rot3d .text{font-weight:700;font-size:1.1rem;padding:8px 14px;border-radius:10px;background:linear-gradient(90deg,rgba(255,255,255,0.06),transparent);transform-style:preserve-3d;animation:rotY 8s linear infinite}
+    @keyframes rotY{0%{transform:rotateY(0deg)}50%{transform:rotateY(180deg)}100%{transform:rotateY(360deg)}}
+
+    .poem{height:120px;overflow:auto;position:relative}
+    .poemInner{position:relative;}
+
+    .lovePage{display:none;flex-direction:column;gap:12px; max-height:300px; overflow:auto;}
+    .loveMessages{max-height:220px;overflow:auto;padding:8px;border-radius:10px;background:rgba(0,0,0,0.12)}
+    .loveMessages .msg{padding:8px;border-radius:8px;background:linear-gradient(90deg,rgba(255,255,255,0.03),transparent);margin-bottom:8px}
+
+    #fxCanvas{position:fixed;left:0;top:0;width:100%;height:100%;pointer-events:none;z-index:50}
+    .trail{position:fixed;pointer-events:none;z-index:60;font-size:16px;opacity:0.95}
+
+    @media (max-width:360px){
+      .wrap{padding:12px}
+      h1{font-size:1.4rem}
+      .neonName{font-size:1rem}
+      .rot3d{height:48px}
+      .poem{height:100px}
+    }
+  </style>
+</head>
+<body>
+  <canvas id="fxCanvas"></canvas>
+  <div class="wrap">
+    <header>
+      <div class="logo"><div class="badge">🎉</div><div class="title">Birthday — Laiba</div></div>
+      <div class="neonName">For <span id="nameDisplay">Laiba</span></div>
+    </header>
+
+    <h1>🎂 Happy Birthday! 💖</h1>
+
+    <div class="card">
+      <p style="margin:0 0 8px 0;opacity:0.95">Make it special — tap <strong>Celebrate</strong> or set the birthday to see the countdown.</p>
+      <div style="display:flex;gap:8px;align-items:center;flex-wrap:wrap;justify-content:center">
+        <input id="bdayInput" type="date" style="padding:8px;border-radius:8px;border:none;background:rgba(255,255,255,0.06);color:#fff" />
+        <button class="btn" id="setB">Set Birthday</button>
+      </div>
+      <div class="countdown" id="countdown" style="margin-top:12px"></div>
+      <div style="margin-top:10px" class="rot3d"><div class="text">Celebrate Love • Celebrate You • Forever</div></div>
+    </div>
+
+    <div class="controls">
+      <button class="btn" id="celebrate">🎆 Celebrate</button>
+      <button class="btn" id="toggleWishes">💌 Love Messages</button>
+      <button class="btn" id="togglePoem">📜 Poem</button>
+    </div>
+
+    <div class="card lovePage" id="lovePage">
+      <div style="display:flex;gap:8px;align-items:center">
+        <input id="msgInput" placeholder="Write a short love message..." style="flex:1;padding:10px;border-radius:10px;border:none;background:rgba(255,255,255,0.05);color:#fff" />
+        <button class="btn" id="addMsg">Send</button>
+      </div>
+      <div class="loveMessages" id="loveMessages"></div>
+    </div>
+
+    <div class="card poem" id="poemCard">
+      <div class="poemInner" id="poemInner">
+        <div style="padding:12px;line-height:1.6">
+          <p>Soft as moonlight, gentle as dawn — your smile is my morning song.</p>
+          <p>In every small, quiet hour, I trace the shape of your name.</p>
+          <p>May this day wrap you in petals and warm, golden light.</p>
+          <p>Wherever your footsteps go, tender luck follow behind.</p>
+          <p>And in the hush of night, remember you are loved beyond measure.</p>
+        </div>
+      </div>
+    </div>
+
+    <div style="display:flex;gap:8px;margin-top:6px;flex-wrap:wrap;justify-content:center">
+      <button class="btn" id="randWish">✨ Random Romantic Wish</button>
+      <button class="btn" id="showAllW">📜 Show All Wishes</button>
+    </div>
+
+    <div class="card" id="wishesCard" style="display:none;margin-top:8px; overflow:auto; max-height:200px;">
+      <div id="wishesList"></div>
+    </div>
+  </div>
+
+  <div id="trailRoot"></div>
+  <script>
+        // ---------- device tuning (small phones) ----------
+    const isSmall = window.innerWidth <= 420;
+
+    // ---------- name neon editable ----------
+    const nameDisplay = document.getElementById('nameDisplay');
+    nameDisplay.addEventListener('click', ()=>{
+      const n = prompt('Enter name to show (e.g. Laiba):', nameDisplay.textContent) || nameDisplay.textContent;
+      nameDisplay.textContent = n.trim().slice(0,24);
+    });
+
+    // ---------- Countdown logic (with localStorage) ----------
+    const bInput = document.getElementById('bdayInput');
+    const setB = document.getElementById('setB');
+    const countdownEl = document.getElementById('countdown');
+
+    function saveBirthday(dateStr){ localStorage.setItem('bday', dateStr); }
+    function loadBirthday(){ return localStorage.getItem('bday'); }
+
+    function nextOccurrence(dateStr){
+      if(!dateStr) return null;
+      const [y,m,d] = dateStr.split('-').map(Number);
+      // if user picked a full date, weight only month/day
+      const now = new Date();
+      let target = new Date(now.getFullYear(), m-1, d, 0,0,0);
+      if(target <= now) target = new Date(now.getFullYear()+1, m-1, d, 0,0,0);
+      return target;
+    }
+
+    function updateCountdown(){
+      const b = loadBirthday();
+      if(!b){ countdownEl.innerHTML = '<div style="opacity:0.9">No birthday set</div>'; return; }
+      const target = nextOccurrence(b);
+      const now = new Date();
+      const diff = Math.max(0, target - now);
+      const days = Math.floor(diff / (1000*60*60*24));
+      const hrs = Math.floor((diff / (1000*60*60)) % 24);
+      const mins = Math.floor((diff / (1000*60)) % 60);
+      const secs = Math.floor((diff / 1000) % 60);
+      countdownEl.innerHTML = `
+        <div class="tile"><div class="num">${days}</div><div class="lbl">Days</div></div>
+        <div class="tile"><div class="num">${hrs}</div><div class="lbl">Hrs</div></div>
+        <div class="tile"><div class="num">${mins}</div><div class="lbl">Mins</div></div>
+        <div class="tile"><div class="num">${secs}</div><div class="lbl">Secs</div></div>
+      `;
+    }
+
+    setB.addEventListener('click', ()=>{
+      const v = bInput.value;
+      if(!v){ alert('Please choose a date.'); return; }
+      saveBirthday(v);
+      updateCountdown();
+      alert('Birthday set — countdown started!');
+    });
+
+    // initialize if stored — default set to user's date (Nov 25, 2025)
+    // If the user previously set a date we keep it; otherwise use the provided date 2025-11-25
+    if(loadBirthday()){
+      bInput.value = loadBirthday();
+    } else {
+      const defaultB = '2025-11-25';
+      saveBirthday(defaultB);
+      bInput.value = defaultB;
+    }
+    updateCountdown();
+    setInterval(updateCountdown, 1000);
+
+    // ---------- romantic wishes ----------
+    const wishes = [
+      "May your birthday be as breathtaking, lovely, and magical as the light you carry within you.",
+      "Every wish I make today begins and ends with your name—because you’re the one my heart always returns to.",
+      "May this new year bring you every gentle dream your heart whispers when the world is quiet.",
+      "You deserve every beautiful thing the universe holds, every soft moment, every spark of joy—today and always.",
+      "Your presence makes the world softer, brighter, kinder… and my world infinitely better."
+    ];
+
+    const randWish = document.getElementById('randWish');
+    const showAllW = document.getElementById('showAllW');
+    const wishesCard = document.getElementById('wishesCard');
+    const wishesList = document.getElementById('wishesList');
+
+    randWish.addEventListener('click', ()=>{
+      const txt = wishes[Math.floor(Math.random()*wishes.length)];
+      flashFloating(txt);
+    });
+
+    showAllW.addEventListener('click', ()=>{
+      wishesCard.style.display = wishesCard.style.display === 'none' ? 'block' : 'none';
+      wishesList.innerHTML = wishes.map(w=>`<div style="padding:8px;border-radius:8px;margin-bottom:6px;background:linear-gradient(90deg,rgba(255,255,255,0.02),transparent)">${w}</div>`).join('');
+    });
+
+    // ---------- love messages page ----------
+    const toggleWishes = document.getElementById('toggleWishes');
+    const lovePage = document.getElementById('lovePage');
+    const addMsg = document.getElementById('addMsg');
+    const msgInput = document.getElementById('msgInput');
+    const loveMessages = document.getElementById('loveMessages');
+
+    toggleWishes.addEventListener('click', ()=>{
+      lovePage.style.display = lovePage.style.display === 'flex' ? 'none' : 'flex';
+    });
+
+    function loadMsgs(){ try{return JSON.parse(localStorage.getItem('loveMsgs')||'[]')}catch(e){return[]} }
+    function saveMsgs(arr){ localStorage.setItem('loveMsgs', JSON.stringify(arr)); }
+
+    function renderMsgs(){ const arr = loadMsgs(); loveMessages.innerHTML = arr.map(m=>`<div class='msg'>${m}</div>`).join(''); }
+    addMsg.addEventListener('click', ()=>{
+      const text = msgInput.value.trim(); if(!text) return; const arr = loadMsgs(); arr.unshift(text); saveMsgs(arr); msgInput.value=''; renderMsgs();
+    });
+    renderMsgs();
+
+    // ---------- auto-scroll poem toggle ----------
+    const togglePoem = document.getElementById('togglePoem');
+    const poemCard = document.getElementById('poemCard');
+    togglePoem.addEventListener('click', ()=>{
+      poemCard.style.display = poemCard.style.display === 'block' ? 'none' : 'block';
+    });
+
+    // ---------- floating heart trail (touch and mouse) ----------
+    const trailRoot = document.getElementById('trailRoot');
+    function spawnTrail(x,y){
+      const el = document.createElement('div'); el.className='trail'; el.textContent = '💖';
+      el.style.left = (x - 12) + 'px'; el.style.top = (y - 12) + 'px'; el.style.fontSize = (12+Math.random()*18)+'px'; document.body.appendChild(el);
+      el.animate([{transform:'translateY(0) scale(1)',opacity:1},{transform:'translateY(-60px) scale(1.4)',opacity:0}],{duration:900, easing:'cubic-bezier(.2,.8,.2,1)'});
+      setTimeout(()=>el.remove(),1000);
+    }
+
+    window.addEventListener('pointermove', (e)=>{ if(e.buttons===1 || isSmall) spawnTrail(e.clientX,e.clientY); });
+    window.addEventListener('touchmove',(e)=>{ const t=e.touches[0]; if(t) spawnTrail(t.clientX,t.clientY); },{passive:true});
+
+    // ---------- fireworks on click (canvas particles) ----------
+    const canvas = document.getElementById('fxCanvas');
+    const ctx = canvas.getContext('2d');
+    let W=canvas.width=innerWidth; let H=canvas.height=innerHeight;
+    window.addEventListener('resize', ()=>{ W=canvas.width=innerWidth; H=canvas.height=innerHeight; });
+
+    function random(min,max){return Math.random()*(max-min)+min}
+
+    function createFirework(x,y){
+      const particles=[]; const count = 20 + Math.floor(Math.random()*30);
+      for(let i=0;i<count;i++){
+        particles.push({x,y, vx:Math.cos(i/count*Math.PI*2)*random(1,5), vy:Math.sin(i/count*Math.PI*2)*random(1,5), life:random(600,1400), age:0, color:`hsl(${Math.floor(random(0,360))},80%,60%)`});
+      }
+      let start = null;
+      function step(ts){
+        if(!start) start=ts; const dt = ts-start; start=ts;
+        ctx.clearRect(0,0,W,H);
+        particles.forEach(p=>{
+          p.age += dt; const t = p.age/p.life; if(t>1) return;
+          p.vy += 0.02; p.x += p.vx; p.y += p.vy;
+          ctx.beginPath(); ctx.fillStyle = p.color; ctx.globalAlpha = 1 - t; ctx.arc(p.x,p.y,2.2*(1-t)+0.2,0,Math.PI*2); ctx.fill();
+        });
+      }
+      // single explosion animation run
+      let alive=true; const raf = setInterval(()=>{
+        // fade out background slight to keep previous fx subtle
+        ctx.fillStyle='rgba(0,0,0,0.12)'; ctx.fillRect(0,0,W,H);
+        particles.forEach(p=>{ p.age += 40; const t = p.age/p.life; if(t>1) return; p.vy += 0.02; p.x += p.vx; p.y += p.vy; ctx.beginPath(); ctx.fillStyle = p.color; ctx.globalAlpha = 1 - t; ctx.arc(p.x,p.y,2.5*(1-t)+0.2,0,Math.PI*2); ctx.fill(); });
+        if(particles.every(p=>p.age>p.life)){ clearInterval(raf); ctx.clearRect(0,0,W,H); }
+      },40);
+    }
+
+    document.getElementById('celebrate').addEventListener('click', ()=>{
+      // center explosion
+      createFirework(window.innerWidth/2, window.innerHeight/3);
+    });
+
+    // also trigger fireworks on tap/click anywhere
+    window.addEventListener('click', (e)=>{ createFirework(e.clientX, e.clientY); });
+
+    // ---------- floating wish flash ----------
+    function flashFloating(text){
+      const el = document.createElement('div'); el.className='trail'; el.textContent = text; el.style.left = (Math.random()*60+10)+'vw'; el.style.top = '6vh'; el.style.fontSize='14px'; el.style.opacity=1; el.style.zIndex=70; document.body.appendChild(el);
+      el.animate([{transform:'translateY(0)',opacity:1},{transform:'translateY(60vh)',opacity:0}],{duration:4200,easing:'ease-out'});
+      setTimeout(()=>el.remove(),4200);
+    }
+
+    // ---------- small accessibility: keyboard celebrate ----------
+    window.addEventListener('keydown',(e)=>{ if(e.key==='c'){ createFirework(window.innerWidth/2,window.innerHeight/3); } });
+
+    // ---------- initialize UI defaults ----------
+    document.getElementById('poemCard').style.display='none';
+    document.getElementById('lovePage').style.display='none';
+
+    // ---------- touch friendly: long press celebrate ----------
+    let longTimer=null;
+    document.getElementById('celebrate').addEventListener('pointerdown',()=>{ longTimer=setTimeout(()=>{ createFirework(window.innerWidth/2,window.innerHeight/2); },600); });
+    document.getElementById('celebrate').addEventListener('pointerup',()=>{ if(longTimer) clearTimeout(longTimer); });
+
+    // ---------- prevent canvas blocking touches on mobile ----------
+    canvas.style.pointerEvents='none';
+
+    // ---------- small hint: auto-open poem & love page for first visit ----------
+    if(!localStorage.getItem('visited_v1')){
+      document.getElementById('poemCard').style.display='block';
+      localStorage.setItem('visited_v1','1');
+    }
+
+  </script>
+</body>
+</html>
